@@ -1,21 +1,32 @@
 import logging
 import os
+from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import db
+from app import auth, db
+from app.models import Base
 
 load_dotenv()
 
-app = FastAPI(title="AutoML report API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    os.environ["JWT_SECRET"]  # fail at startup, not at the first login
+    Base.metadata.create_all(db.get_engine())  # creates missing tables only
+    yield
+
+
+app = FastAPI(title="AutoML report API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").rstrip("/")],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth.router)
 
 
 @app.get("/health")

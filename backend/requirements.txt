@@ -5,3 +5,5 @@ pg8000==1.31.8
 python-dotenv==1.2.5
 pytest==9.2.0
 httpx==0.29.0
+argon2-cffi==25.1.0
+PyJWT==2.15.1

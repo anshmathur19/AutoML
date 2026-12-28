@@ -3,6 +3,7 @@ import ssl
 from functools import lru_cache
 
 from sqlalchemy import create_engine, make_url, text
+from sqlalchemy.orm import Session
 
 
 @lru_cache
@@ -22,3 +23,8 @@ def get_engine():
 def check_database() -> None:
     with get_engine().connect() as connection:
         connection.execute(text("SELECT 1"))
+
+
+def get_session():
+    with Session(get_engine()) as session:
+        yield session

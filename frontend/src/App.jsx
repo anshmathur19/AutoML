@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
+import { api } from './api.js'
+import AuthForm from './AuthForm.jsx'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const TOKEN_KEY = 'token'
 
 export default function App() {
+  const [email, setEmail] = useState(null)
+  const [ready, setReady] = useState(false)
   const [status, setStatus] = useState('Waking up the server, this can take about a minute…')
 
   useEffect(() => {
@@ -10,31 +14,57 @@ export default function App() {
     let attempts = 0
     let cancelled = false
 
-    async function check() {
+    async function start() {
       try {
-        const response = await fetch(`${API_URL}/health`)
-        if (!response.ok) throw new Error()
-        const { api, database } = await response.json()
-        if (!cancelled) setStatus(`API ${api}, database ${database}`)
-      } catch {
+        const token = localStorage.getItem(TOKEN_KEY)
+        if (token) {
+          const user = await api('/auth/me', { token })
+          if (!cancelled) setEmail(user.email)
+        } else {
+          await api('/health')
+        }
+        if (!cancelled) setReady(true)
+      } catch (failure) {
         if (cancelled) return
+        if (failure.status === 401) {
+          localStorage.removeItem(TOKEN_KEY)
+          setReady(true)
+          return
+        }
         attempts += 1
-        if (attempts < 30) timer = setTimeout(check, 3000)
+        if (attempts < 30) timer = setTimeout(start, 3000)
         else setStatus('The server could not be reached. Reload to try again.')
       }
     }
 
-    check()
+    start()
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
   }, [])
 
+  function logIn(session) {
+    localStorage.setItem(TOKEN_KEY, session.token)
+    setEmail(session.email)
+  }
+
+  function logOut() {
+    localStorage.removeItem(TOKEN_KEY)
+    setEmail(null)
+  }
+
   return (
     <main>
       <h1>AutoML report</h1>
-      <p role="status">{status}</p>
+      {!ready && <p role="status">{status}</p>}
+      {ready && !email && <AuthForm onLogin={logIn} />}
+      {ready && email && (
+        <>
+          <p>Logged in as {email}</p>
+          <button onClick={logOut}>Log out</button>
+        </>
+      )}
     </main>
   )
 }
