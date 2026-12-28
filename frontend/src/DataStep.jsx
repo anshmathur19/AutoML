@@ -11,6 +11,8 @@ const KINDS = {
   text: 'dropped: free text',
 }
 
+const DROPPED = ['constant', 'empty', 'id', 'text']
+
 export default function DataStep({ token, onExpired }) {
   const [samples, setSamples] = useState([])
   const [source, setSource] = useState(null) // { file } or { sample }
@@ -82,6 +84,13 @@ export default function DataStep({ token, onExpired }) {
 
 function Result({ result, busy, onChange }) {
   const { columns, summary } = result
+  const kinds = Object.fromEntries((summary?.decisions ?? []).map((d) => [d.column, d.kind]))
+  const isDropped = (name) => DROPPED.includes(kinds[name])
+  const faded = (name) => (isDropped(name) ? { opacity: 0.4 } : undefined)
+  const note = (name) => {
+    if (!summary) return null
+    return name === result.target ? 'target' : KINDS[kinds[name]]
+  }
   return (
     <>
       <h2>Data checks</h2>
@@ -94,10 +103,12 @@ function Result({ result, busy, onChange }) {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.name}>
+                <th key={column.name} style={faded(column.name)}>
                   {column.name}
                   <br />
                   <small>{column.missing} missing</small>
+                  <br />
+                  <small>{note(column.name)}</small>
                 </th>
               ))}
             </tr>
@@ -106,7 +117,7 @@ function Result({ result, busy, onChange }) {
             {result.preview.map((row, i) => (
               <tr key={i}>
                 {row.map((value, j) => (
-                  <td key={j}>{value === null ? '—' : String(value)}</td>
+                  <td key={j} style={faded(columns[j].name)}>{value === null ? '—' : String(value)}</td>
                 ))}
               </tr>
             ))}
@@ -149,6 +160,11 @@ function Result({ result, busy, onChange }) {
       {result.problem && <p role="alert">{result.problem}</p>}
       {summary && (
         <>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem' }}>
+            <ColumnList title="Used" items={summary.decisions.filter((d) => !isDropped(d.column))} />
+            <ColumnList title="Dropped" items={summary.decisions.filter((d) => isDropped(d.column))} />
+          </div>
+          <p>Dropped columns would not help predict new rows. They are greyed out in the table above.</p>
           <p>Rows without a target value cannot teach a model, so they are left out.</p>
           <p>
             {summary.rows_used} rows usable ({summary.rows_without_target} without a target),{' '}
@@ -165,16 +181,29 @@ function Result({ result, busy, onChange }) {
               Target from {summary.range.min} to {summary.range.max}, median {summary.range.median}.
             </p>
           )}
-          <p>How each column will be used. Dropped columns would not help predict new rows.</p>
-          <ul>
-            {summary.decisions.map((d) => (
-              <li key={d.column}>
-                {d.column}: {KINDS[d.kind]}
-              </li>
-            ))}
-          </ul>
         </>
       )}
     </>
+  )
+}
+
+function ColumnList({ title, items }) {
+  return (
+    <section>
+      <h3>
+        {title} ({items.length})
+      </h3>
+      {items.length === 0 ? (
+        <p>None</p>
+      ) : (
+        <ul>
+          {items.map((d) => (
+            <li key={d.column}>
+              {d.column}: {KINDS[d.kind]}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
