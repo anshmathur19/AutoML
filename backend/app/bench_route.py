@@ -1,6 +1,7 @@
 """TEMPORARY: runs the benchmark on the server. Remove after measuring."""
 
 import hashlib
+import os
 import threading
 
 from fastapi import APIRouter, Header, HTTPException
@@ -24,6 +25,7 @@ def bench(x_key: str = Header("")):
     if hashlib.sha256(x_key.encode()).hexdigest() != KEY_HASH:
         raise HTTPException(404)
     if not lines:
-        lines.append("started")
+        lines.append("started v2")
+        lines.append(f"reported cpus={os.cpu_count()}")
         threading.Thread(target=work, daemon=True).start()
     return lines
