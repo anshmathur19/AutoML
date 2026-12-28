@@ -1,6 +1,7 @@
 """Reading a CSV, deciding how each column is used, and data quality checks."""
 
 import io
+import re
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,19 @@ def read_csv(content: bytes) -> pd.DataFrame:
     return frame.replace([np.inf, -np.inf], np.nan)
 
 
+# "id", "index", "user_id", "User ID", "userId"; not "paid" or "humid".
+ID_NAME = re.compile(r"(?i:^(id|index|unnamed: 0)$|[_ \-]id$)|[a-z](Id|ID)$")
+
+
+def looks_like_id(column: pd.Series) -> bool:
+    """For mostly unique integers: named like an ID, or simply counting up."""
+    if ID_NAME.search(str(column.name)):
+        return True
+    values = column.dropna()
+    # At most 5% gaps, so removed rows do not hide a row counter.
+    return values.max() - values.min() + 1 <= values.nunique() / 0.95
+
+
 def column_kind(column: pd.Series) -> str:
     """numeric, categorical, date, or a reason to drop: constant, id, text, empty."""
     values = column.dropna()
@@ -56,8 +70,9 @@ def column_kind(column: pd.Series) -> str:
     numeric = pd.api.types.is_numeric_dtype(column) and not pd.api.types.is_bool_dtype(column)
     mostly_unique = values.nunique() >= 0.95 * len(values)
     if numeric:
-        # Unique decimals are normal measurements; unique integers look like IDs.
-        return "id" if mostly_unique and pd.api.types.is_integer_dtype(column) else "numeric"
+        # Unique salaries or populations are real features, so uniqueness alone is not enough.
+        is_id = mostly_unique and pd.api.types.is_integer_dtype(column) and looks_like_id(column)
+        return "id" if is_id else "numeric"
     words = values.astype(str)
     if words.str.match(DATE_PATTERN).mean() >= 0.95:
         if pd.to_datetime(words, errors="coerce", format="mixed").notna().mean() >= 0.95:

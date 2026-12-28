@@ -28,9 +28,10 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 ## ML decisions
 - **Problem type:** non-numeric target, or at most 20 distinct integer values, means classification;
   otherwise regression. The user can override.
-- **Columns:** drop constant, ID-like (at least 95% unique text or integers) and free-text columns,
-  each with a notice. Free text means an average of 4 or more words and more than
-  20 distinct values. Dates become year, month and weekday.
+- **Columns:** drop constant, ID-like and free-text columns, each with a notice. ID-like means at
+  least 95% unique and either text, or whole numbers that are named like an ID or simply count up.
+  Free text means an average of 4 or more words and more than 20 distinct values. Dates become
+  year, month and weekday.
 - **Missing values:** rows without a target are dropped. Numeric: median. Categorical: most frequent.
 - **Encoding and scaling:** one-hot (top 20 categories, rest grouped); standard scaling for numeric.
   All fitted inside the scikit-learn Pipeline, so test folds never influence preprocessing.

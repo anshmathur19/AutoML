@@ -80,6 +80,21 @@ def test_column_kinds():
         assert data.column_kind(pd.Series(values)) == kind
 
 
+@pytest.mark.parametrize(
+    "name, values, kind",
+    [
+        ("salary", range(30_000, 90_000, 600), "numeric"),
+        ("paid", range(0, 1000, 10), "numeric"),
+        ("row", range(1, 101), "id"),
+        ("shuffled", [(i * 37) % 100 for i in range(100)], "id"),
+        ("user_id", range(0, 1000, 10), "id"),
+        ("CustomerID", range(0, 1000, 10), "id"),
+    ],
+)
+def test_integer_ids(name, values, kind):
+    assert data.column_kind(pd.Series(list(values), name=name)) == kind
+
+
 def test_dates_split_and_bad_targets():
     frame = pd.DataFrame({"when": ["2026-03-02"] * 30 + ["2025-04-05"] * 30, "y": ["a", "b"] * 30})
     features = data.prepare(frame, "y")[0]
