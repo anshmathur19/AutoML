@@ -49,6 +49,7 @@ export default function DataStep({ token, onExpired }) {
   return (
     <>
       <h2>Choose data</h2>
+      <p>This step only checks your data. No model is trained yet.</p>
       <p>
         <label>
           CSV file (up to 5 MB, 20,000 rows, 50 columns){' '}
@@ -87,6 +88,7 @@ function Result({ result, busy, onChange }) {
       <p>
         {result.rows} rows, {columns.length} columns, {result.duplicate_rows} duplicate rows.
       </p>
+      <p>Below are the first 10 rows. Check that your file was read correctly. “Missing” counts empty cells.</p>
       <div style={{ overflowX: 'auto' }}>
         <table>
           <thead>
@@ -112,6 +114,10 @@ function Result({ result, busy, onChange }) {
         </table>
       </div>
 
+      <p>
+        The target is the column you want to predict. The other columns are the clues. Binary means two
+        possible answers, multiclass means three or more, and regression means a number.
+      </p>
       <p>
         <label>
           Target column{' '}
@@ -143,10 +149,14 @@ function Result({ result, busy, onChange }) {
       {result.problem && <p role="alert">{result.problem}</p>}
       {summary && (
         <>
+          <p>Rows without a target value cannot teach a model, so they are left out.</p>
           <p>
             {summary.rows_used} rows usable ({summary.rows_without_target} without a target),{' '}
             {summary.features} features.
           </p>
+          {summary.classes && (
+            <p>If one answer is rare, a model can look accurate while mostly missing it.</p>
+          )}
           {summary.classes && (
             <p>Classes: {summary.classes.map((c) => `${c.label} (${c.rows})`).join(', ')}</p>
           )}
@@ -155,6 +165,7 @@ function Result({ result, busy, onChange }) {
               Target from {summary.range.min} to {summary.range.max}, median {summary.range.median}.
             </p>
           )}
+          <p>How each column will be used. Dropped columns would not help predict new rows.</p>
           <ul>
             {summary.decisions.map((d) => (
               <li key={d.column}>
