@@ -41,6 +41,6 @@ Check: open the HTML offline; Save as PDF in Chrome.
 
 ## Phase 8: design
 You: send a screenshot of what you like on novation.be. I propose palette and fonts; you approve.
-Build: styling, scroll animation, mobile layout.
+Build: styling, scroll animation, mobile layout, a readable data preview table.
 Accept: AC12.
 Check: browser at 360 px and 1440 px, with reduced motion on.
