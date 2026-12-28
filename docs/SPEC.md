@@ -20,6 +20,7 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 
 ## Limits (provisional until benchmarked in Phase 4)
 - 5 MB, 20,000 data rows, 50 columns, at most 20 classes.
+- Files must be comma-separated UTF-8.
 - At least 50 rows with a target; each class needs at least 5 rows.
 - One run at a time on the server; others are told it is busy.
 - Run under 2 minutes, excluding the roughly 1 minute server wake-up.
@@ -28,7 +29,8 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 - **Problem type:** non-numeric target, or at most 20 distinct integer values, means classification;
   otherwise regression. The user can override.
 - **Columns:** drop constant, ID-like (at least 95% unique text or integers) and free-text columns,
-  each with a notice. Dates become year, month and weekday.
+  each with a notice. Free text means an average of 4 or more words and more than
+  20 distinct values. Dates become year, month and weekday.
 - **Missing values:** rows without a target are dropped. Numeric: median. Categorical: most frequent.
 - **Encoding and scaling:** one-hot (top 20 categories, rest grouped); standard scaling for numeric.
   All fitted inside the scikit-learn Pipeline, so test folds never influence preprocessing.

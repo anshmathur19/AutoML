@@ -2,12 +2,13 @@ export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 export async function api(path, { body, token } = {}) {
   const headers = {}
-  if (body) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
   const response = await fetch(API_URL + path, {
     method: body ? 'POST' : 'GET',
     headers,
-    body: body && JSON.stringify(body),
+    body: body && (isForm ? body : JSON.stringify(body)),
   }).catch(() => {
     throw new Error('The server could not be reached. Try again.')
   })
@@ -17,6 +18,8 @@ export async function api(path, { body, token } = {}) {
   const message =
     typeof data.detail === 'string'
       ? data.detail
-      : 'Enter a valid email and a password of 8 to 128 characters.'
+      : path.startsWith('/auth/')
+        ? 'Enter a valid email and a password of 8 to 128 characters.'
+        : 'The request was not valid.'
   throw Object.assign(new Error(message), { status: response.status })
 }

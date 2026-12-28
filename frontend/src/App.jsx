@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import AuthForm from './AuthForm.jsx'
+import DataStep from './DataStep.jsx'
 
 const TOKEN_KEY = 'token'
 
@@ -63,6 +64,7 @@ export default function App() {
         <>
           <p>Logged in as {email}</p>
           <button onClick={logOut}>Log out</button>
+          <DataStep token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} />
         </>
       )}
     </main>
