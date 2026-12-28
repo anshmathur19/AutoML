@@ -37,7 +37,8 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
   All fitted inside the scikit-learn Pipeline, so test folds never influence preprocessing.
 - **Split:** 80/20 holdout, seed 42, stratified for classification. 3-fold CV on the 80% only.
 - **Models:** dummy (most frequent class or mean), logistic regression or ridge, random forest
-  (100 trees, max depth 15, min 2 samples per leaf). Classifiers use balanced class weights.
+  (50 trees, max depth 15, min 2 samples per leaf, at most 5,000 rows per tree; regression
+  considers a third of the columns per split). Sized for 0.1 CPU. Classifiers use balanced class weights.
 - **Metrics:** classification: macro F1 (primary), accuracy, balanced accuracy, ROC AUC for binary.
   Regression: RMSE (primary), MAE, R².
 - **Winner:** best mean CV score on the primary metric. The test set is reported, never used to choose.

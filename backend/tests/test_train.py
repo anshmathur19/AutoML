@@ -25,6 +25,11 @@ def test_samples_beat_the_dummy_and_repeat_exactly(name):
         assert scores[first["winner"]] > scores["dummy"] + 0.3
 
 
+def test_each_tree_sees_at_most_5000_rows():
+    assert train.models("binary", 5000)["random_forest"].max_samples is None
+    assert train.models("binary", 5001)["random_forest"].max_samples == 5000
+
+
 def test_missing_values_categories_and_booleans():
     rng = np.random.default_rng(0)
     frame = pd.DataFrame(

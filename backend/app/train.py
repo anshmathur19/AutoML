@@ -22,6 +22,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 SEED = 42
 FOLDS = 3
+TREES = 50
+ROWS_PER_TREE = 5000
 
 
 def as_model_input(features: pd.DataFrame):
@@ -48,13 +50,23 @@ def preprocessor(numeric: list, categorical: list) -> ColumnTransformer:
     return ColumnTransformer([("numeric", numbers, numeric), ("categorical", categories, categorical)])
 
 
-def models(problem_type: str) -> dict:
-    forest = dict(n_estimators=100, max_depth=15, min_samples_leaf=2, n_jobs=1, random_state=SEED)
+def models(problem_type: str, rows: int) -> dict:
+    """`rows` is how many the model will be fitted on."""
+    # Sized for 0.1 CPU: fewer trees, and large files are subsampled for each tree.
+    forest = dict(
+        n_estimators=TREES,
+        max_samples=ROWS_PER_TREE if rows > ROWS_PER_TREE else None,
+        max_depth=15,
+        min_samples_leaf=2,
+        n_jobs=1,
+        random_state=SEED,
+    )
     if problem_type == "regression":
         return {
             "dummy": DummyRegressor(strategy="mean"),
             "linear": Ridge(),
-            "random_forest": RandomForestRegressor(**forest),
+            # A third of the columns per split (Breiman's advice for regression).
+            "random_forest": RandomForestRegressor(max_features=1 / 3, **forest),
         }
     return {
         "dummy": DummyClassifier(strategy="most_frequent"),
@@ -99,13 +111,19 @@ def train(features: pd.DataFrame, y: pd.Series, problem_type: str, progress=lamb
     scoring = "neg_root_mean_squared_error" if regression else "f1_macro"
 
     results, fitted = [], {}
-    for name, estimator in models(problem_type).items():
+    def pipeline(name, rows):
+        steps = [("prepare", preprocessor(numeric, categorical)), ("model", models(problem_type, rows)[name])]
+        return Pipeline(steps)
+
+    fold_rows = len(X_train) * (FOLDS - 1) // FOLDS
+    for name in models(problem_type, fold_rows):
         progress(name)
-        model = Pipeline([("prepare", preprocessor(numeric, categorical)), ("model", estimator)])
-        cv = cross_val_score(model, X_train, y_train, cv=folds, scoring=scoring, error_score="raise")
+        cv = cross_val_score(
+            pipeline(name, fold_rows), X_train, y_train, cv=folds, scoring=scoring, error_score="raise"
+        )
         if regression:
             cv = -cv
-        fitted[name] = model.fit(X_train, y_train)
+        model = fitted[name] = pipeline(name, len(X_train)).fit(X_train, y_train)
         results.append(
             {
                 "model": name,
