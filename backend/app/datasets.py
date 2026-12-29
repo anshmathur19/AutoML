@@ -13,6 +13,22 @@ def samples():
     return [{"name": name, **info} for name, info in SAMPLES.items()]
 
 
+def load_frame(file: UploadFile | None, sample: str | None, target: str | None):
+    """Return the data, its display name and the target. The upload is closed, which deletes it."""
+    try:
+        if sample in SAMPLES:
+            info = SAMPLES[sample]
+            return load_sample(sample), info["title"], target or info["target"]
+        if file and (file.filename or "").lower().endswith(".csv"):
+            return data.read_csv(file.file.read(data.MAX_BYTES + 1)), file.filename[-200:], target
+        raise data.DataError("Choose a .csv file or a sample.")
+    except data.DataError as error:
+        raise HTTPException(400, str(error))
+    finally:
+        if file:
+            file.file.close()
+
+
 @router.post("/datasets/analyze")
 def analyze(
     file: UploadFile | None = File(None),
@@ -22,16 +38,7 @@ def analyze(
 ):
     if problem_type and problem_type not in data.PROBLEM_TYPES:
         raise HTTPException(422, "Unknown problem type.")
-    try:
-        if sample in SAMPLES:
-            frame = load_sample(sample)
-            target = target or SAMPLES[sample]["target"]
-        elif file and (file.filename or "").lower().endswith(".csv"):
-            frame = data.read_csv(file.file.read(data.MAX_BYTES + 1))
-        else:
-            raise data.DataError("Choose a .csv file or a sample.")
-    except data.DataError as error:
-        raise HTTPException(400, str(error))
+    frame, _, target = load_frame(file, sample, target)
 
     result = {**data.overview(frame), "target": target, "summary": None, "problem": None}
     if target:

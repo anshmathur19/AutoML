@@ -13,7 +13,7 @@ const KINDS = {
 
 const DROPPED = ['constant', 'empty', 'id', 'text']
 
-export default function DataStep({ token, onExpired }) {
+export default function DataStep({ token, onExpired, onStarted }) {
   const [samples, setSamples] = useState([])
   const [source, setSource] = useState(null) // { file } or { sample }
   const [result, setResult] = useState(null)
@@ -29,12 +29,30 @@ export default function DataStep({ token, onExpired }) {
     api('/samples', { token }).then(setSamples).catch(fail)
   }, [token])
 
-  async function analyze(next, target, problemType) {
+  function formFor(next, target, problemType) {
     const form = new FormData()
     if (next.file) form.append('file', next.file)
     else form.append('sample', next.sample)
     if (target) form.append('target', target)
     if (problemType) form.append('problem_type', problemType)
+    return form
+  }
+
+  async function start() {
+    setBusy(true)
+    setError('')
+    try {
+      const form = formFor(source, result.target, result.summary.problem_type)
+      onStarted((await api('/runs', { token, body: form })).id)
+    } catch (failure) {
+      fail(failure)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function analyze(next, target, problemType) {
+    const form = formFor(next, target, problemType)
     setBusy(true)
     setError('')
     try {
@@ -75,9 +93,18 @@ export default function DataStep({ token, onExpired }) {
           </button>
         ))}
       </p>
-      {busy && <p role="status">Checking the data…</p>}
-      {error && <p role="alert">{error}</p>}
+      {busy && <p role="status">Working…</p>}
+      {!result?.summary && error && <p role="alert">{error}</p>}
       {result && <Result result={result} busy={busy} onChange={(t, p) => analyze(source, t, p)} />}
+      {result?.summary && (
+        <p>
+          <button disabled={busy} onClick={start}>
+            Train the models
+          </button>{' '}
+          This can take up to 2 minutes for large files.
+        </p>
+      )}
+      {result?.summary && error && <p role="alert">{error}</p>}
     </>
   )
 }

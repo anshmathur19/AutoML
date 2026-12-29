@@ -1,0 +1,92 @@
+const MODELS = { dummy: 'Dummy baseline', linear: 'Linear model', random_forest: 'Random forest' }
+const METRICS = {
+  macro_f1: 'Macro F1',
+  accuracy: 'Accuracy',
+  balanced_accuracy: 'Balanced accuracy',
+  roc_auc: 'ROC AUC',
+  rmse: 'RMSE',
+  mae: 'MAE',
+  r2: 'R²',
+}
+const DROPPED = { constant: 'only one value', empty: 'no values', id: 'looks like an ID', text: 'free text' }
+const number = (value) => Number(value.toPrecision(4)).toString()
+
+export default function Report({ run }) {
+  const { data, summary, models } = run.report
+  const metrics = Object.keys(models.results[0].test)
+  const dropped = summary.decisions.filter((d) => DROPPED[d.kind])
+  const missing = data.columns.filter((c) => c.missing > 0)
+  const regression = models.metric === 'rmse'
+
+  return (
+    <>
+      <h2>
+        {run.source}: predicting {run.target}
+      </h2>
+
+      <h3>Data checks</h3>
+      <ul>
+        <li>
+          {data.rows} rows, {data.columns.length} columns, {data.duplicate_rows} duplicate rows
+        </li>
+        <li>
+          {summary.problem_type} problem, {summary.rows_used} rows used ({summary.rows_without_target} without
+          a target)
+        </li>
+        <li>
+          Missing values:{' '}
+          {missing.length ? missing.map((c) => `${c.name} (${c.missing})`).join(', ') : 'none'}
+        </li>
+        <li>
+          Dropped columns:{' '}
+          {dropped.length ? dropped.map((d) => `${d.column} (${DROPPED[d.kind]})`).join(', ') : 'none'}
+        </li>
+        {summary.classes && <li>Classes: {summary.classes.map((c) => `${c.label} (${c.rows})`).join(', ')}</li>}
+      </ul>
+
+      <h3>Model comparison</h3>
+      <p>
+        <strong>Winner: {MODELS[models.winner]}.</strong> It had the {regression ? 'lowest error' : 'best score'}{' '}
+        in cross-validation on the {models.train_rows} training rows.
+      </p>
+      <p>
+        {regression
+          ? 'For RMSE and MAE, lower is better. For R², higher is better; 0 is no better than guessing the average.'
+          : 'Higher is better for every score; 1 is perfect. Macro F1 counts every class equally.'}
+      </p>
+      <div style={{ overflowX: 'auto' }}>
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Cross-validation {METRICS[models.metric]}</th>
+              {metrics.map((metric) => (
+                <th key={metric}>Test {METRICS[metric]}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {models.results.map((result) => (
+              <tr key={result.model}>
+                <th>
+                  {MODELS[result.model]}
+                  {result.model === models.winner && ' ★'}
+                </th>
+                <td>
+                  {number(result.cv_mean)} ± {number(result.cv_std)}
+                </td>
+                {metrics.map((metric) => (
+                  <td key={metric}>{number(result.test[metric])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The test scores come from {models.test_rows} rows that played no part in training or in choosing the
+        winner. The dummy baseline ignores the data, so a useful model must clearly beat it.
+      </p>
+    </>
+  )
+}

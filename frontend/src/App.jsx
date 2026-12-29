@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import AuthForm from './AuthForm.jsx'
 import DataStep from './DataStep.jsx'
+import History from './History.jsx'
+import RunView from './RunView.jsx'
 
 const TOKEN_KEY = 'token'
 
 export default function App() {
   const [email, setEmail] = useState(null)
   const [ready, setReady] = useState(false)
+  const [runId, setRunId] = useState(null)
   const [status, setStatus] = useState('Waking up the server, this can take about a minute…')
 
   useEffect(() => {
@@ -53,6 +56,7 @@ export default function App() {
   function logOut() {
     localStorage.removeItem(TOKEN_KEY)
     setEmail(null)
+    setRunId(null)
   }
 
   return (
@@ -64,7 +68,20 @@ export default function App() {
         <>
           <p>Logged in as {email}</p>
           <button onClick={logOut}>Log out</button>
-          <DataStep token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} />
+          {runId && (
+            <RunView
+              key={runId}
+              id={runId}
+              token={localStorage.getItem(TOKEN_KEY)}
+              onExpired={logOut}
+              onBack={() => setRunId(null)}
+            />
+          )}
+          {/* Hidden, not removed, so the chosen data is still there on return. */}
+          <div hidden={runId !== null}>
+            <DataStep token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} onStarted={setRunId} />
+          </div>
+          {!runId && <History token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} onOpen={setRunId} />}
         </>
       )}
     </main>

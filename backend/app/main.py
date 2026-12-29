@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import auth, datasets, db
+from app import auth, datasets, db, runs
 from app.models import Base
 
 load_dotenv()
@@ -16,6 +16,7 @@ load_dotenv()
 async def lifespan(app: FastAPI):
     os.environ["JWT_SECRET"]  # fail at startup, not at the first login
     Base.metadata.create_all(db.get_engine())  # creates missing tables only
+    runs.mark_interrupted()
     yield
 
 
@@ -28,6 +29,7 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(datasets.router)
+app.include_router(runs.router)
 
 
 @app.get("/health")
