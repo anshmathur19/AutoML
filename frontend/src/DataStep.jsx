@@ -101,7 +101,7 @@ export default function DataStep({ token, onExpired, onStarted }) {
           <button disabled={busy} onClick={start}>
             Train the models
           </button>{' '}
-          This can take up to 2 minutes for large files.
+          This can take up to 2.5 minutes for large files.
         </p>
       )}
       {result?.summary && error && <p role="alert">{error}</p>}

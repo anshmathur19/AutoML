@@ -9,7 +9,7 @@ from app.samples import SAMPLES, load_sample
 def run(frame, target):
     features, y, problem_type, _ = data.prepare(frame, target)
     result = train.train(features, y, problem_type)
-    del result["fitted"], result["test_data"]
+    del result["fitted"], result["train_data"], result["test_data"]
     return result
 
 

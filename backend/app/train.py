@@ -144,5 +144,6 @@ def train(features: pd.DataFrame, y: pd.Series, problem_type: str, progress=lamb
         "classes": labels,
         # For explanations later; not part of the stored report.
         "fitted": fitted,
+        "train_data": (X_train, y_train),
         "test_data": (X_test, y_test),
     }

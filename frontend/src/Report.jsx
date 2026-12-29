@@ -12,7 +12,8 @@ const DROPPED = { constant: 'only one value', empty: 'no values', id: 'looks lik
 const number = (value) => Number(value.toPrecision(4)).toString()
 
 export default function Report({ run }) {
-  const { data, summary, models } = run.report
+  // Reports saved before Phase 6 have no explanations.
+  const { data, summary, models, warnings, importance, coefficients } = run.report
   const metrics = Object.keys(models.results[0].test)
   const dropped = summary.decisions.filter((d) => DROPPED[d.kind])
   const missing = data.columns.filter((c) => c.missing > 0)
@@ -23,6 +24,21 @@ export default function Report({ run }) {
       <h2>
         {run.source}: predicting {run.target}
       </h2>
+
+      {warnings && (
+        <>
+          <h3>Warnings</h3>
+          {warnings.length === 0 ? (
+            <p>None of the five checks found a problem. That does not prove the model is reliable.</p>
+          ) : (
+            <ul>
+              {warnings.map((w) => (
+                <li key={w.message}>{w.message}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
       <h3>Data checks</h3>
       <ul>
@@ -87,6 +103,44 @@ export default function Report({ run }) {
         The test scores come from {models.test_rows} rows that played no part in training or in choosing the
         winner. The dummy baseline ignores the data, so a useful model must clearly beat it.
       </p>
+
+      {importance && (
+        <>
+          <h3>Which columns mattered</h3>
+          {importance.length === 0 ? (
+            <p>The dummy baseline won, and it uses no columns.</p>
+          ) : (
+            <>
+              <p>
+                For the {MODELS[models.winner].toLowerCase()}: how much the test{' '}
+                {METRICS[models.metric]} got worse when one column was shuffled. Near zero means the model
+                barely used it. Columns that carry the same information can each look less important.
+              </p>
+              <ol>
+                {importance.map((item) => (
+                  <li key={item.column}>
+                    {item.column}: {number(item.drop)}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+
+          <h3>Linear model weights</h3>
+          <p>
+            The strongest links the linear model found. They are associations, not causes. For number
+            columns, the weight is per one standard deviation.
+          </p>
+          <ul>
+            {coefficients.map((c) => (
+              <li key={c.feature}>
+                {c.feature}: {number(c.weight)}
+                {c.toward !== null ? ` toward “${c.toward}”` : c.weight >= 0 ? ' (raises it)' : ' (lowers it)'}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   )
 }

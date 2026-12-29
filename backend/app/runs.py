@@ -21,6 +21,8 @@ STEPS = {
     "dummy": "Training the dummy baseline (1 of 3)",
     "linear": "Training the linear model (2 of 3)",
     "random_forest": "Training the random forest (3 of 3)",
+    "importance": "Finding which columns matter",
+    "warnings": "Checking for problems",
 }
 
 
@@ -45,10 +47,15 @@ def save(run_id: int, **values):
 def work(run_id: int, features, y, problem_type: str, report: dict):
     try:
         # Imported here to keep server start-up fast.
+        from app.explain import explain
         from app.train import train
 
         save(run_id, step="Loading the training library")
-        result = train(features, y, problem_type, progress=lambda name: save(run_id, step=STEPS[name]))
+        def progress(name):
+            save(run_id, step=STEPS[name])
+
+        result = train(features, y, problem_type, progress)
+        report.update(explain(result, report["summary"], progress))
         report["models"] = {
             key: result[key] for key in ("metric", "train_rows", "test_rows", "results", "winner")
         }

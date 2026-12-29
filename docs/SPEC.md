@@ -23,7 +23,7 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 - Files must be comma-separated UTF-8.
 - At least 50 rows with a target; each class needs at least 5 rows.
 - One run at a time on the server; others are told it is busy.
-- Run under 2 minutes, excluding the roughly 1 minute server wake-up.
+- Run under 2.5 minutes, excluding the roughly 1 minute server wake-up.
 
 ## ML decisions
 - **Problem type:** non-numeric target, or at most 20 distinct integer values, means classification;
@@ -47,7 +47,9 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 
 ## Warnings (thresholds are heuristics)
 - **Possible leakage:** one column alone (depth-3 tree, CV) scores at least 0.98 macro F1 or R².
-- **Weak improvement:** best model beats dummy by under 0.05 macro F1, or under 10% lower RMSE.
+  Regression also: a numeric column's rank (Spearman) correlation with the target is 0.99 or more.
+- **Weak improvement:** best macro F1 is under 1/classes + 0.05 (random guessing scores about
+  1/classes), or RMSE is under 10% lower than the dummy's.
 - **Too few rows:** under 200 rows with a target.
 - **Class imbalance:** smallest class is below 40% of an equal share (binary: below 20%).
 - **Time order ignored:** a date column exists, but the split is random.
@@ -71,7 +73,7 @@ from a screenshot before the styling phase.
 - AC6: each warning has a test where it fires and one where it does not.
 - AC7: the same file and target give the same scores twice.
 - AC8: no uploaded file remains after a successful or failed run.
-- AC9: a maximum-size file finishes on Render in under 2 minutes without running out of memory.
+- AC9: a maximum-size file finishes on Render in under 2.5 minutes without running out of memory.
 - AC10: a server restart mid-run shows the run as failed, not stuck.
 - AC11: HTML download opens offline; the printed PDF has no clipped charts or text.
 - AC12: all screens work at 360 px and 1440 px width; reduced-motion settings stop animation.

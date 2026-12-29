@@ -10,7 +10,7 @@ import pandas as pd
 from app import data
 
 ROWS = (1000, 2000, 5000, 10000, 20000)
-BUDGET = 120  # seconds
+BUDGET = 150  # seconds
 
 
 def peak_memory_mb():
@@ -37,6 +37,7 @@ def make_csv(rows: int, problem_type: str) -> bytes:
 
 
 def run(log=print):
+    from app.explain import explain
     from app.train import train
 
     for problem_type in ("binary", "regression", "multiclass"):
@@ -45,7 +46,13 @@ def run(log=print):
             start = time.time()
             features, y, kind, _ = data.prepare(data.read_csv(content), "target", problem_type)
             marks = []
-            train(features, y, kind, progress=lambda name: marks.append((name, time.time())))
+            def mark(name):
+                marks.append((name, time.time()))
+
+            result = train(features, y, kind, mark)
+            # Explain the forest even if it did not win: it is the slowest case.
+            summary = data.target_summary(data.read_csv(content), "target", problem_type)
+            explain(result, summary, mark, explained="random_forest")
             end = time.time()
             times = [t for _, t in marks] + [end]
             per_model = " ".join(f"{n}={times[i + 1] - t:.1f}s" for i, (n, t) in enumerate(marks))
