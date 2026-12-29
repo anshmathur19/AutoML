@@ -32,6 +32,10 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
   least 95% unique and either text, or whole numbers that are named like an ID or simply count up.
   Free text means an average of 4 or more words and more than 20 distinct values. Dates become
   year, month and weekday.
+- **Cleaning, listed in the report:** `?`, `-`, `none`, `unknown` become missing; a text column
+  becomes numeric if at least 95% of values read as numbers once currency signs, separators and a
+  single unit are removed; categories differing only in capitals or spacing are merged; exact
+  duplicate rows are removed (before splitting, so copies cannot leak into the test data).
 - **Missing values:** rows without a target are dropped. Numeric: median. Categorical: most frequent.
 - **Encoding and scaling:** one-hot (top 20 categories, rest grouped); standard scaling for numeric.
   All fitted inside the scikit-learn Pipeline, so test folds never influence preprocessing.
@@ -52,6 +56,7 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
   1/classes), or RMSE is under 10% lower than the dummy's.
 - **Too few rows:** under 200 rows with a target.
 - **Class imbalance:** smallest class is below 40% of an equal share (binary: below 20%).
+- **Duplicates removed:** any exact duplicate rows were dropped.
 - **Time order ignored:** a date column exists, but the split is random.
 
 ## Accounts and data

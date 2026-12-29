@@ -143,11 +143,21 @@ function Result({ result, busy, onChange }) {
     <Reveal className="panel">
       <h2>Data checks</h2>
       <p>
-        {result.rows} rows, {columns.length} columns, {result.duplicate_rows} duplicate rows.
+        {result.rows} rows, {columns.length} columns, {result.duplicate_rows} duplicate rows removed.
       </p>
       <p className="muted">
         Check that your file was read correctly. “Missing” counts empty cells.
       </p>
+      {result.changes.length > 0 && (
+        <>
+          <h3>Changes made to your data</h3>
+          <ul className="plain">
+            {result.changes.map((change) => (
+              <li key={change}>{change}</li>
+            ))}
+          </ul>
+        </>
+      )}
       {/* Phones show this list instead of the table. */}
       <ul className="column-cards">
         {columns.map((column, j) => (

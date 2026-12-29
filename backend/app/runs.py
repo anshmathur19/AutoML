@@ -87,7 +87,7 @@ def create_run(
         raise HTTPException(409, "The server is busy with another run. Try again in a few minutes.")
     started = False
     try:
-        frame, source, target = load_frame(file, sample, target)
+        frame, source, target, changes, removed = load_frame(file, sample, target)
         if not target:
             raise HTTPException(400, "Pick a target column.")
         try:
@@ -97,7 +97,9 @@ def create_run(
             raise HTTPException(400, str(error))
         overview = data.overview(frame)
         del overview["preview"]  # raw rows are never stored
-        report = {"data": overview, "summary": summary}
+        overview["duplicate_rows"] = removed
+        summary["duplicates_removed"] = removed
+        report = {"data": overview, "summary": summary, "changes": changes}
         run = Run(user_id=user.id, source=source, target=target)
         session.add(run)
         session.commit()

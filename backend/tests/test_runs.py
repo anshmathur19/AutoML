@@ -76,7 +76,7 @@ def test_no_uploaded_file_remains(client, monkeypatch, tmp_path, fail):
         monkeypatch.setattr("app.train.train", lambda *a, **k: 1 / 0)
     headers = login(client)
     # Over 1 MB, so the upload is written to a temporary file.
-    rows = "".join(f"{i % 7}.5,{'x' * 700},{i % 2}\n" for i in range(2000))
+    rows = "".join(f"{i}.5,{'x' * 700},{i % 2}\n" for i in range(2000))
     content = io.BytesIO(f"a,b,y\n{rows}".encode())
     response = client.post("/runs", files={"file": ("big.csv", content)}, data={"target": "y"}, headers=headers)
     run = client.get(f"/runs/{response.json()['id']}", headers=headers).json()

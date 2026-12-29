@@ -15,7 +15,7 @@ const number = (value) => Number(value.toPrecision(4)).toString()
 
 export default function Report({ run }) {
   // Reports saved before Phase 6 have no explanations.
-  const { data, summary, models, warnings, importance, coefficients } = run.report
+  const { data, summary, models, warnings, importance, coefficients, changes } = run.report
   const metrics = Object.keys(models.results[0].test)
   const dropped = summary.decisions.filter((d) => DROPPED[d.kind])
   const missing = data.columns.filter((c) => c.missing > 0)
@@ -56,7 +56,7 @@ export default function Report({ run }) {
       ))}
       {warnings?.length === 0 && (
         <Reveal className="panel">
-          None of the five checks found a problem. That does not prove the model is reliable.
+          None of the checks found a problem. That does not prove the model is reliable.
         </Reveal>
       )}
 
@@ -155,11 +155,22 @@ export default function Report({ run }) {
         </Reveal>
       )}
 
+      {changes?.length > 0 && (
+        <Reveal className="panel">
+          <h3>Changes made to your data</h3>
+          <ul className="plain">
+            {changes.map((change) => (
+              <li key={change}>{change}</li>
+            ))}
+          </ul>
+        </Reveal>
+      )}
+
       <Reveal className="panel">
         <h3>Data checks</h3>
         <ul className="plain">
           <li>
-            {data.rows} rows, {data.columns.length} columns, {data.duplicate_rows} duplicate rows
+            {data.rows} rows, {data.columns.length} columns, {data.duplicate_rows} duplicate rows{changes && ' removed'}
           </li>
           <li>
             {summary.problem_type} problem, {summary.rows_used} rows used ({summary.rows_without_target} without a

@@ -72,3 +72,10 @@ def test_copy_of_a_numeric_target_is_leakage(rescale, leaked):
     y = np.random.default_rng(2).lognormal(size=300)
     result = analyse(pd.DataFrame({"copy": rescale(y), "y": y}), "y")
     assert ("leakage" in codes(result)) == leaked
+
+
+def test_duplicates_warning():
+    summary = {"problem_type": "regression", "rows_used": 500, "decisions": []}
+    scores = [{"model": "dummy", "cv_mean": 10}, {"model": "linear", "cv_mean": 1}]
+    assert explain.warnings(scores, {**summary, "duplicates_removed": 3}, [])[0]["code"] == "duplicates"
+    assert explain.warnings(scores, {**summary, "duplicates_removed": 0}, []) == []

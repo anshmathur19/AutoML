@@ -150,6 +150,13 @@ def warnings(results: list, summary: dict, leaked: list) -> list:
             "These columns may not contain what is needed to predict the target.",
         )
 
+    if removed := summary.get("duplicates_removed"):
+        warn(
+            "duplicates",
+            f"{removed} exact duplicate rows were removed, so copies could not appear in both training "
+            "and test data. If they were real repeat records, the scores may not reflect them.",
+        )
+
     if summary["rows_used"] < FEW_ROWS:
         warn(
             "few_rows",
