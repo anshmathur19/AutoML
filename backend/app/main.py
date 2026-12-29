@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import auth, datasets, db, runs
+from app import auth, bench_route, datasets, db, runs
 from app.models import Base
 
 load_dotenv()
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(datasets.router)
 app.include_router(runs.router)
+app.include_router(bench_route.router)
 
 
 @app.get("/health")
