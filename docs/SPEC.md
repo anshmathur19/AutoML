@@ -18,7 +18,7 @@ uploaded data, time-series validation, text modelling, server-made PDFs.
 5. Read the report: data quality, warnings, model comparison, explanations.
 6. Download it as HTML, or "Save as PDF" from the browser. Reopen it later from history.
 
-## Limits (training benchmarked on Render; rechecked with explanations in Phase 6)
+## Limits (benchmarked on Render, including explanations)
 - 5 MB, 20,000 data rows, 50 columns, at most 20 classes.
 - Files must be comma-separated UTF-8.
 - At least 50 rows with a target; each class needs at least 5 rows.
