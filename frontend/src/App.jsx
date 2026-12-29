@@ -59,33 +59,47 @@ export default function App() {
     setRunId(null)
   }
 
+  const token = localStorage.getItem(TOKEN_KEY)
+
   return (
-    <main>
-      <h1 className="no-print">AutoML report</h1>
-      {!ready && <p role="status">{status}</p>}
-      {ready && !email && <AuthForm onLogin={logIn} />}
-      {ready && email && (
-        <>
-          <div className="no-print">
-            <p>Logged in as {email}</p>
-            <button onClick={logOut}>Log out</button>
+    <div className="app">
+      <header className="hero no-print">
+        <div>
+          <div className="topbar">
+            <span className="brand">AutoML report</span>
+            {email && (
+              <span className="actions">
+                <span>{email}</span>
+                <button className="ghost" onClick={logOut}>
+                  Log out
+                </button>
+              </span>
+            )}
           </div>
-          {runId && (
-            <RunView
-              key={runId}
-              id={runId}
-              token={localStorage.getItem(TOKEN_KEY)}
-              onExpired={logOut}
-              onBack={() => setRunId(null)}
-            />
-          )}
-          {/* Hidden, not removed, so the chosen data is still there on return. */}
-          <div hidden={runId !== null}>
-            <DataStep token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} onStarted={setRunId} />
-          </div>
-          {!runId && <History token={localStorage.getItem(TOKEN_KEY)} onExpired={logOut} onOpen={setRunId} />}
-        </>
-      )}
-    </main>
+          <h1>
+            Question your data <mark>before</mark> you trust a score.
+          </h1>
+          <p>Upload a CSV and get data checks, three models compared and plain-language warnings.</p>
+        </div>
+      </header>
+      <main className="page">
+        {!ready && (
+          <p role="status" className="panel">
+            {status}
+          </p>
+        )}
+        {ready && !email && <AuthForm onLogin={logIn} />}
+        {ready && email && (
+          <>
+            {runId && <RunView key={runId} id={runId} token={token} onExpired={logOut} onBack={() => setRunId(null)} />}
+            {/* Hidden, not removed, so the chosen data is still there on return. */}
+            <div hidden={runId !== null}>
+              <DataStep token={token} onExpired={logOut} onStarted={setRunId} />
+            </div>
+            {!runId && <History token={token} onExpired={logOut} onOpen={setRunId} />}
+          </>
+        )}
+      </main>
+    </div>
   )
 }

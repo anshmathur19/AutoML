@@ -20,38 +20,38 @@ export default function AuthForm({ onLogin }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className="panel narrow" onSubmit={submit}>
       <h2>{isSignup ? 'Create an account' : 'Log in'}</h2>
-      <p>
-        <label>
-          Email <input name="email" type="email" autoComplete="email" required />
-        </label>
-      </p>
-      <p>
-        <label>
-          Password{' '}
-          <input
-            name="password"
-            type="password"
-            autoComplete={isSignup ? 'new-password' : 'current-password'}
-            minLength={isSignup ? 8 : undefined}
-            maxLength={128}
-            required
-          />
-        </label>
-      </p>
-      {isSignup && <p>At least 8 characters. There is no password reset yet.</p>}
+      <label className="field">
+        Email
+        <input name="email" type="email" autoComplete="email" required />
+      </label>
+      <label className="field">
+        Password
+        <input
+          name="password"
+          type="password"
+          autoComplete={isSignup ? 'new-password' : 'current-password'}
+          minLength={isSignup ? 8 : undefined}
+          maxLength={128}
+          required
+        />
+      </label>
+      {isSignup && <p className="muted">At least 8 characters. There is no password reset yet.</p>}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Log in'}</button>{' '}
-      <button
-        type="button"
-        onClick={() => {
-          setSignup(!isSignup)
-          setError('')
-        }}
-      >
-        {isSignup ? 'I have an account' : 'Create an account'}
-      </button>
+      <div className="actions">
+        <button disabled={busy}>{busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Log in'}</button>
+        <button
+          type="button"
+          className="ghost"
+          onClick={() => {
+            setSignup(!isSignup)
+            setError('')
+          }}
+        >
+          {isSignup ? 'I have an account' : 'Create an account'}
+        </button>
+      </div>
     </form>
   )
 }

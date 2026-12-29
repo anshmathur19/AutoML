@@ -1,45 +1,195 @@
-/* Used on screen, when printing, and copied into the downloaded file. */
+/* The report: used on screen, when printing, and copied into the downloaded file. */
 .report {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.report table {
+.panel {
+  background: var(--white);
+  border-radius: 18px;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1.25rem;
+  box-shadow: 0 10px 30px rgb(20 21 26 / 0.07);
+}
+.title-band {
+  background: var(--cobalt);
+  color: var(--white);
+}
+.title-band h2 {
+  margin-bottom: 0.25rem;
+}
+.title-band p {
+  margin: 0;
+  opacity: 0.85;
+}
+.kicker {
+  color: var(--cobalt);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.35rem;
+}
+.title-band .kicker {
+  color: var(--marigold);
+  opacity: 1;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem;
+}
+.stats .panel:last-child {
+  background: var(--ink);
+  color: var(--white);
+}
+.stat {
+  display: block;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--cobalt);
+}
+.stats .panel:last-child .stat {
+  color: var(--marigold);
+}
+.warning {
+  border-left: 10px solid var(--marigold);
+  font-weight: 500;
+}
+.warning.leakage {
+  border-left-color: var(--red);
+  background: #fdf0ef;
+}
+.table-wrap {
+  overflow: auto;
+}
+.report table,
+.data-table {
   border-collapse: collapse;
+  width: 100%;
+  font-size: 0.93rem;
 }
 .report th,
-.report td {
-  border: 1px solid #999;
-  padding: 0.25rem 0.5rem;
+.report td,
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0.75rem;
   text-align: left;
+  vertical-align: top;
   overflow-wrap: normal;
+}
+.report td,
+.data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.report tr.winner {
+  background: #fff3c9;
+}
+.bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 5rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.3rem 0;
+}
+.bar {
+  background: var(--paper);
+  border-radius: 99px;
+  height: 0.8rem;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--cobalt);
+  transform-origin: left;
+}
+.bars li:first-child .bar span {
+  background: var(--marigold);
+}
+.bars li > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.plain {
+  padding-left: 1.1rem;
+}
+
+@media (max-width: 35rem) {
+  .bars li {
+    grid-template-columns: 1fr 5rem;
+  }
+  .bars li > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media print {
+  @page {
+    margin: 12mm;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body {
+    background: var(--white) !important;
+    font-size: 10pt;
+  }
   .no-print {
     display: none !important;
   }
-  .report {
-    font-size: 10pt;
+  .panel {
+    box-shadow: none;
+    border: 1px solid var(--line);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
   }
-  /* Nothing may scroll on paper: let the table shrink and wrap instead. */
-  .report div {
-    overflow: visible !important;
+  .warning {
+    border-left: 8px solid var(--marigold);
+  }
+  .warning.leakage {
+    border-left-color: var(--red);
+  }
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+  .stat {
+    font-size: 20pt;
+  }
+  .bars li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 5rem;
+  }
+  .bars li > :first-child {
+    grid-column: auto;
+  }
+  /* Nothing may scroll on paper: let tables shrink and wrap instead. */
+  .table-wrap {
+    overflow: visible;
   }
   .report table {
-    width: 100%;
     font-size: 8.5pt;
   }
   .report th,
   .report td {
     overflow-wrap: anywhere;
+    padding: 0.35rem 0.4rem;
   }
-  .report h2,
-  .report h3 {
+  h2,
+  h3 {
     break-after: avoid;
   }
-  .report tr,
-  .report li {
+  tr,
+  li {
     break-inside: avoid;
   }
 }
