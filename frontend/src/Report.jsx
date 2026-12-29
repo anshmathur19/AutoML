@@ -24,6 +24,7 @@ export default function Report({ run }) {
       <h2>
         {run.source}: predicting {run.target}
       </h2>
+      <p>Run on {new Date(run.created_at).toLocaleString()}</p>
 
       {warnings && (
         <>
@@ -114,7 +115,7 @@ export default function Report({ run }) {
               <p>
                 For the {MODELS[models.winner].toLowerCase()}: how much the test{' '}
                 {METRICS[models.metric]} got worse when one column was shuffled. Near zero means the model
-                barely used it. Columns that carry the same information can each look less important.
+                barely used it. Columns that carry the same information can each look less important. A negative number means shuffling happened to help, which is chance.
               </p>
               <ol>
                 {importance.map((item) => (

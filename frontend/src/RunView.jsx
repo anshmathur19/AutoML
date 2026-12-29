@@ -1,10 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
+import { download, reportHtml } from './download.js'
 import Report from './Report.jsx'
+import css from './report.css?inline'
+import './report.css'
 
 export default function RunView({ id, token, onExpired, onBack }) {
   const [run, setRun] = useState(null)
   const [error, setError] = useState('')
+  const report = useRef(null)
+
+  function saveHtml() {
+    const title = `${run.source}: predicting ${run.target}`
+    download(`report-${run.id}.html`, reportHtml(title, report.current.outerHTML, css))
+  }
 
   useEffect(() => {
     let timer
@@ -35,8 +44,14 @@ export default function RunView({ id, token, onExpired, onBack }) {
 
   return (
     <>
-      <p>
-        <button onClick={onBack}>Back</button>
+      <p className="no-print">
+        <button onClick={onBack}>Back</button>{' '}
+        {run?.status === 'done' && (
+          <>
+            <button onClick={saveHtml}>Download HTML</button>{' '}
+            <button onClick={() => window.print()}>Save as PDF</button>
+          </>
+        )}
       </p>
       {error && <p role="alert">{error}</p>}
       {!run && !error && <p role="status">Loading…</p>}
@@ -44,7 +59,11 @@ export default function RunView({ id, token, onExpired, onBack }) {
         <p role="status">{run.step}… You can leave this page; the report will be in your list.</p>
       )}
       {run?.status === 'failed' && <p role="alert">{run.error}</p>}
-      {run?.status === 'done' && <Report run={run} />}
+      {run?.status === 'done' && (
+        <div className="report" ref={report}>
+          <Report run={run} />
+        </div>
+      )}
     </>
   )
 }

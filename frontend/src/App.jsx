@@ -61,13 +61,15 @@ export default function App() {
 
   return (
     <main>
-      <h1>AutoML report</h1>
+      <h1 className="no-print">AutoML report</h1>
       {!ready && <p role="status">{status}</p>}
       {ready && !email && <AuthForm onLogin={logIn} />}
       {ready && email && (
         <>
-          <p>Logged in as {email}</p>
-          <button onClick={logOut}>Log out</button>
+          <div className="no-print">
+            <p>Logged in as {email}</p>
+            <button onClick={logOut}>Log out</button>
+          </div>
           {runId && (
             <RunView
               key={runId}

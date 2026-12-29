@@ -1,0 +1,45 @@
+/* Used on screen, when printing, and copied into the downloaded file. */
+.report {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.report table {
+  border-collapse: collapse;
+}
+.report th,
+.report td {
+  border: 1px solid #999;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  overflow-wrap: normal;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .report {
+    font-size: 10pt;
+  }
+  /* Nothing may scroll on paper: let the table shrink and wrap instead. */
+  .report div {
+    overflow: visible !important;
+  }
+  .report table {
+    width: 100%;
+    font-size: 8.5pt;
+  }
+  .report th,
+  .report td {
+    overflow-wrap: anywhere;
+  }
+  .report h2,
+  .report h3 {
+    break-after: avoid;
+  }
+  .report tr,
+  .report li {
+    break-inside: avoid;
+  }
+}
