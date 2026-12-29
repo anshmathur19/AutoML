@@ -72,7 +72,7 @@ export default function Report({ run }) {
             : 'Higher is better for every score; 1 is perfect. Macro F1 counts every class equally.'}
         </p>
         <div className="table-wrap">
-          <table>
+          <table className="scores">
             <thead>
               <tr>
                 <th>Model</th>
@@ -89,11 +89,13 @@ export default function Report({ run }) {
                     {MODELS[result.model]}
                     {result.model === models.winner && ' ★'}
                   </th>
-                  <td>
+                  <td data-label={`Cross-validation ${METRICS[models.metric]}`}>
                     {number(result.cv_mean)} ± {number(result.cv_std)}
                   </td>
                   {metrics.map((metric) => (
-                    <td key={metric}>{number(result.test[metric])}</td>
+                    <td key={metric} data-label={`Test ${METRICS[metric]}`}>
+                      {number(result.test[metric])}
+                    </td>
                   ))}
                 </tr>
               ))}

@@ -181,6 +181,41 @@ select {
 .drop + .kicker {
   margin-top: 1.5rem;
 }
+.column-cards {
+  display: none;
+}
+@media (max-width: 35rem) {
+  p > label {
+    display: grid;
+    margin-bottom: 0.75rem;
+  }
+  .data-wrap {
+    display: none;
+  }
+  .column-cards {
+    display: block;
+    list-style: none;
+    padding: 0;
+    max-height: 24rem;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .column-cards li {
+    display: grid;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .column-cards span {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .column-cards .dropped {
+    background: #ecebe6;
+  }
+}
+
 .columns > section {
   flex: 1 1 16rem;
   min-width: 0;

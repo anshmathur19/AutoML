@@ -131,6 +131,45 @@
   }
 }
 
+/* Phones: each model becomes a card, so nothing scrolls sideways. */
+@media screen and (max-width: 35rem) {
+  .report .scores,
+  .report .scores tbody,
+  .report .scores tr,
+  .report .scores th,
+  .report .scores td {
+    display: block;
+  }
+  .report .scores thead {
+    display: none;
+  }
+  .report .scores tr {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.5rem 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+  .report .scores th {
+    font-family: var(--head);
+    font-size: 1.1rem;
+    padding: 0.35rem 0;
+  }
+  .report .scores td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+  }
+  .report .scores td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    text-align: left;
+  }
+  .report .scores tr > :last-child {
+    border-bottom: 0;
+  }
+}
+
 @media print {
   @page {
     margin: 12mm;

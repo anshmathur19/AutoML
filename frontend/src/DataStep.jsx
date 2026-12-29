@@ -146,8 +146,26 @@ function Result({ result, busy, onChange }) {
         {result.rows} rows, {columns.length} columns, {result.duplicate_rows} duplicate rows.
       </p>
       <p className="muted">
-        Below are the first 10 rows. Check that your file was read correctly. “Missing” counts empty cells.
+        Check that your file was read correctly. “Missing” counts empty cells.
       </p>
+      {/* Phones show this list instead of the table. */}
+      <ul className="column-cards">
+        {columns.map((column, j) => (
+          <li key={column.name} className={cell(column.name)}>
+            <strong>{column.name}</strong>
+            <span>
+              {column.missing} missing{note(column.name) && ` · ${note(column.name)}`}
+            </span>
+            <span>
+              e.g.{' '}
+              {result.preview
+                .slice(0, 3)
+                .map((row) => (row[j] === null ? '—' : String(row[j])))
+                .join(', ')}
+            </span>
+          </li>
+        ))}
+      </ul>
       <div className="table-wrap data-wrap">
         <table className="data-table">
           <thead>
